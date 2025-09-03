@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Protocolo 707 — LoveHack Lara</title>
+<style>
+:root{
+  --bg:#060814; --pink:#ff4db8; --muted:#9fb0c8; --glass:rgba(255,255,255,0.03);
+  --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh;
+  background: linear-gradient(180deg,#02030a 0%, #07102a 60%);
+  color:#eaf6ff; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.card{
+  width:100%; max-width:720px; border-radius:14px; padding:18px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(255,255,255,0.04); box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+h1{margin:0;font-size:20px}
+.sub{color:var(--muted); font-size:13px; margin-top:6px}
+.screen{
+  margin-top:14px; background:#020826; border-radius:10px; padding:14px; min-height:220px;
+  border:1px solid rgba(255,255,255,0.02);
+  font-family:var(--mono); font-size:14px; color:#9fe0ff; position:relative; overflow:hidden;
+}
+.line{margin:6px 0}
+.pink{color:var(--pink)}
+.bigcenter{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.loader{
+  width:180px; height:18px; background:rgba(255,255,255,0.03); border-radius:999px; overflow:hidden;
+  margin-top:6px; position:relative;
+}
+.bar{height:100%; width:0%; background:linear-gradient(90deg,var(--pink), #d85b9c); transition:width 400ms linear}
+.percent{margin-left:10px; font-weight:700;}
+.btn{margin-top:12px; padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:700}
+.btn-primary{background:linear-gradient(180deg,var(--pink),#c03a97); color:white}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04); color:var(--muted)}
+.reveal{display:none; text-align:center; padding:18px}
+.heart{font-size:40px; margin:8px 0; filter:drop-shadow(0 8px 30px rgba(255,77,184,0.16)); cursor:pointer}
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:12px}
+/* confetti hearts */
+.confetti {position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:hidden}
+.c {position:absolute; font-size:18px; opacity:0; transform:translateY(-10px) rotate(10deg); animation:fall 2200ms linear forwards}
+@keyframes fall {to{opacity:1; transform:translateY(260px) rotate(360deg); opacity:1}}
+@media (max-width:420px){ .card{padding:12px} h1{font-size:18px} }
+</style>
+</head>
+<body>
+<div class="card" role="application" aria-label="Prank amoroso 707">
+  <h1>Protocolo <span class="pink">707</span> — LoveHack Lara</h1>
+  <div class="sub">Un *hack amoroso* seguro y tierno. (No toca nada del teléfono.)</div>
+
+  <div class="screen" id="screen" aria-live="polite">
+    <div id="terminal">
+      <div class="line">707@node: ~ $ iniciando sondas afectivas...</div>
+      <div class="line">707@node: recopilando metadatos de cariño...</div>
+      <div class="line">707@node: estableciendo puente secreto con la Matrix del corazón...</div>
+
+      <div class="bigcenter" id="step1">
+        <div class="loader" aria-hidden="true"><div class="bar" id="bar"></div></div>
+        <div style="display:flex;align-items:center; gap:8px; margin-top:8px;">
+          <div class="percent" id="percent">0%</div>
+          <div style="color:var(--muted);font-size:12px">Analizando apodos, playlists y memes compartidos...</div>
+        </div>
+      </div>
+
+      <div class="reveal" id="reveal">
+        <div class="heart" id="heart">💘</div>
+        <div style="font-weight:800; font-size:20px" id="finalScore">99.7%</div>
+        <div style="margin-top:6px;color:var(--muted)" id="finalText">Resultado: Muy alta resonancia. Mantener abrazos y snacks premium.</div>
+        <div class="line" id="easter" style="display:none;color:#ffd6f0; margin-top:6px"></div>
+      </div>
+      <div class="confetti" id="confetti"></div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+    <button class="btn btn-primary" id="start">Activar LoveHack</button>
+    <button class="btn btn-ghost" id="safe">Modo suave (sin broma)</button>
+  </div>
+
+  <footer>
+    <div>Modo: <span class="pink">707</span> — Prank inocuo</div>
+    <div id="author">Hecho con ❤️ por tu hacker favorito</div>
+  </footer>
+</div>
+
+<script>
+const start = document.getElementById('start');
+const safe = document.getElementById('safe');
+const bar = document.getElementById('bar');
+const percent = document.getElementById('percent');
+const step1 = document.getElementById('step1');
+const reveal = document.getElementById('reveal');
+const finalScore = document.getElementById('finalScore');
+const finalText = document.getElementById('finalText');
+const confetti = document.getElementById('confetti');
+const heart = document.getElementById('heart');
+const easter = document.getElementById('easter');
+
+// Función pseudo aleatoria determinista
+function simpleHash(s){
+  s = (s||"") + "|707";
+  let h = 2166136261 >>> 0;
+  for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+function scoreFromNames(a,b){
+  const h = simpleHash((a||"anon") + "|" + (b||"anon"));
+  const r = ((h % 10100) / 100); 
+  const extra = 7 * ((h >> 5) % 2);
+  return Math.min(100, Math.round((r + extra) * 10) / 10);
+}
+
+function runSequence(mode){
+  reveal.style.display='none';
+  bar.style.width='0%';
+  percent.textContent='0%';
+  let p=0;
+  const target=100;
+  const tick = setInterval(()=>{
+    p += Math.random()*9 + 4;
+    if(p>=target){p=target; clearInterval(tick); finish(); }
+    bar.style.width = p+'%';
+    percent.textContent=Math.round(p)+'%';
+  },140);
+}
+
+function finish(){
+  const nameA = "Tu Nombre";
+  const nameB = "Lara";
+  const s = scoreFromNames(nameA,nameB);
+  finalScore.textContent = s+"%";
+  finalText.textContent = "Alta resonancia afectiva. Mantener abrazos, memes y snacks premium.";
+  reveal.style.display='block';
+  burstHearts();
+  document.getElementById('author').textContent = `Resultado para ${nameA} × ${nameB} — Protocolo 707`;
+}
+
+// Corazones + Easter egg
+heart.addEventListener('click', ()=>{
+  easter.style.display='block';
+  easter.textContent = "Easter Egg 707: ¡Hola Lara! 💌 Este mensaje solo lo ves tú 😉";
+});
+
+function burstHearts(){
+  confetti.innerHTML="";
+  const count=18;
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className="c";
+    el.style.left=(10 + Math.random()*80)+"%";
+    el.style.top=(-10 - Math.random()*40)+"px";
+    el.style.fontSize=(16 + Math.random()*22)+"px";
+    el.style.animationDuration=(1400 + Math.random()*1200)+"ms";
+    el.style.color=["#ff7abf","#ffd6f0","#ffc6e6","#ff4db8"][Math.floor(Math.random()*4)];
+    el.textContent="❤";
+    confetti.appendChild(el);
+    setTimeout(()=> el.remove(),2800);
+  }
+}
+
+start.addEventListener('click', ()=> runSequence('troll'));
+safe.addEventListener('click', ()=> runSequence('soft'));
+
+</script>
+</body>
+</html>
